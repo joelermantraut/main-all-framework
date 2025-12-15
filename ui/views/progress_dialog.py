@@ -1,12 +1,14 @@
-from PySide6.QtWidgets import QDialog, QVBoxLayout
+from PySide6.QtWidgets import QProgressBar
 from PySide6.QtCore import Qt, Signal, QThread
 
+from ui.views.dialog_base import DialogBase
 from ui.builder import WidgetBuilder
 
-class ProgressDialog(QDialog):
+class ProgressDialog(DialogBase):
 
     class _Worker(QThread):
         value_emitted = Signal(object)
+        progress_emitted = Signal(int)
         finished = Signal()
 
         def __init__(self, generator_func):
@@ -16,10 +18,16 @@ class ProgressDialog(QDialog):
 
         def run(self):
             try:
-                for value in self.generator_func():
+                for item in self.generator_func():
                     if not self._running:
                         break
-                    self.value_emitted.emit(value)
+
+                    if isinstance(item, tuple):
+                        value, progress = item
+                        self.value_emitted.emit(value)
+                        self.progress_emitted.emit(progress)
+                    else:
+                        self.value_emitted.emit(item)
             finally:
                 self.finished.emit()
 
@@ -30,38 +38,48 @@ class ProgressDialog(QDialog):
         self,
         start_text: str,
         title: str,
-        prefix: str,
+        prefix: str = "",
         callback=None,
         parent=None,
+        show_progress: bool = True,
     ):
-        super().__init__(parent)
-
-        self.setObjectName("notification")
-        self.setWindowTitle(title)
-        self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
-        self.setModal(False)
+        super().__init__(
+            title=title,
+            parent=parent,
+            modal=False,
+        )
 
         self.prefix = prefix
         self.callback = callback
 
         builder = WidgetBuilder()
 
-        layout = QVBoxLayout(self)
-
         self.label = builder.label(start_text, 11, Qt.AlignCenter)
         self.label.setObjectName("progress_label")
-        layout.addWidget(self.label)
+        self.layout.addWidget(self.label)
+
+        self.progress_bar = None
+        if show_progress:
+            self.progress_bar = QProgressBar()
+            self.progress_bar.setRange(0, 100)
+            self.progress_bar.setValue(0)
+            self.layout.addWidget(self.progress_bar)
 
     def start(self, generator_func):
         self.show()
 
         self.worker = self._Worker(generator_func)
         self.worker.value_emitted.connect(self._update_label)
+        self.worker.progress_emitted.connect(self._update_progress)
         self.worker.finished.connect(self._finish)
         self.worker.start()
 
     def _update_label(self, value):
         self.label.setText(f"{self.prefix}{value}")
+
+    def _update_progress(self, value: int):
+        if self.progress_bar:
+            self.progress_bar.setValue(value)
 
     def _finish(self):
         self.worker.quit()

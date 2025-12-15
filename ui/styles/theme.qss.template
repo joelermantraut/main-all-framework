@@ -46,3 +46,16 @@ QPushButton#confirm {
 QPushButton#cancel {
     background-color: {BUTTON_BG};
 }
+
+QProgressBar {
+    background-color: {BG_ALT};
+    border: 1px solid {BORDER};
+    border-radius: 4px;
+    text-align: center;
+    height: 12px;
+}
+
+QProgressBar::chunk {
+    background-color: {PRIMARY};
+    border-radius: 4px;
+}
