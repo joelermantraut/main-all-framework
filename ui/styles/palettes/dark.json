@@ -1,0 +1,9 @@
+{
+    "BG": "#121212",
+    "FG": "#e0e0e0",
+    "PRIMARY": "#0078d4",
+    "BUTTON_BG": "#2c2c2c",
+    "BUTTON_FG": "#ffffff",
+    "INPUT_BG": "#1e1e1e",
+    "BORDER": "#444444"
+}

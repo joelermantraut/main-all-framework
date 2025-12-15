@@ -1,0 +1,48 @@
+QWidget {
+    background-color: {BG};
+    color: {FG};
+    font-family: Segoe UI;
+}
+
+QPushButton {
+    background-color: {BUTTON_BG};
+    color: {BUTTON_FG};
+    border-radius: 6px;
+}
+
+QPushButton#primary {
+    background-color: {PRIMARY};
+}
+
+QLineEdit {
+    background-color: {INPUT_BG};
+    color: {FG};
+    border: 1px solid {BORDER};
+}
+
+QLineEdit:focus {
+    border: 1px solid {PRIMARY};
+}
+
+QDialog#notification {
+    background-color: {BG};
+    border: 1px solid {BORDER};
+    border-radius: 8px;
+}
+
+QLabel#notification_text {
+    padding: 12px;
+}
+
+QLabel#progress_label {
+    border-bottom: 3px solid {PRIMARY};
+    padding: 12px;
+}
+
+QPushButton#confirm {
+    background-color: {PRIMARY};
+}
+
+QPushButton#cancel {
+    background-color: {BUTTON_BG};
+}
